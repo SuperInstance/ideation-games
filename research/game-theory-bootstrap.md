@@ -156,6 +156,7 @@ A **branching, quasi-stable polymorphism**: each themed night hosts a small set 
 3. **Winner-take-all collapse** despite everything. *Mitigation:* fitness sharing + ε exploration floor from §2 + hard diversity floors (retrieval entropy monitored; if H(retrieval) drops below threshold, flood the niche with cold-archive revivals).
 4. **Embedding drift.** JEPA representation shifts; retrieval patterns change for reasons unrelated to quality, and fitness becomes an artifact of the encoder's mood. *Mitigation:* pin fitness to *logged retrieval events at the time*, not re-scored similarity; version the encoder and note version in lineage.
 5. **Credit-assignment smearing** in crossovers ("the hybrid won, but which parent's structure mattered?"). *Mitigation:* ablation passes on winning hybrids (strip each inherited structure, re-run cheap arms) before promoting them.
+6. **The optimizer's curse** (Smith & Winkler). Selecting the maximum of noisy fitness estimates systematically overestimates it: last week's winner was partly lucky, and this week's tournament underperforms its own breeding. Every selection mechanism here pays this tax silently. *Mitigation:* shrink promoted scores toward the family/niche mean (empirical Bayes on the ledger), and require replication before consequence-tier fitness — a win that doesn't reproduce on a cheap Flash re-run was weather, not genotype.
 
 ### A CONCRETE MINIMAL IMPLEMENTATION
 
@@ -297,6 +298,8 @@ Individual reward channels are structurally blind to the right-hand side. A per-
 
 **Why JEPA specifically.** Because the sense is a learned latent representation, it reads dials that were never hand-labeled (joke_landing has no ground truth dataset) and generalizes across surface forms — a laugh, a silence-that-means-something, an abrupt topic convergence all live nearby in embedding space. A hand-crafted classifier would freeze the definition of "good room" at design time; the JEPA sense keeps it learnable. Learnability is also the risk, which is the next paragraph.
 
+**Terrain, shadow, deadband — the fleet's own epistemology as measurement theory.** The Terrain/Deadband Doctrine says: the true state (the terrain) is never fully visible; the words are shadows; a deadband rings the chain of command. Restated for payoff design: the **terrain** is the latent room state — the thing all of this exists to move; the **dials are its shadows** — projections, informative but incomplete, never to be confused with the thing itself; the **deadband** is the significance filter deciding which shadow-movement is an event worth ringing up. The discipline this imposes: reward on *events* (deadband crossings), monitor *shadows* (dial trajectories in the pulse between rings), and stay humble about the *terrain* — the field is not the room; it is the room's shadow at one instrument's resolution. Every Goodhart defense below is a corollary of that sentence.
+
 ### THE PAYOFF STRUCTURE (and its limits)
 
 The field supplies, to the rest of the system:
@@ -426,6 +429,8 @@ Composed, the seven mechanisms form one control loop with evolutionary bookkeepi
 | Monthly | niche review · deadband recalibration spot-check · collision/collusion audit |
 | Quarterly | elephant validity regression vs. held-out human judgment · gain rescheduling |
 
+**Timescale separation is load-bearing, not bureaucratic.** The loop couples several adaptive processes — nightly strategy selection, weekly population turnover, monthly instrument tuning. Coupled learners adjusting at similar rates oscillate: each chases the other's moving target (a bandit exploiting a reward definition that is itself moving produces chasing, not learning). The standard fix is two-timescale stochastic approximation — fast processes should see slow ones as quasi-static. The cadence table is that theorem, operationalized: nightly we play, weekly we select, monthly we retune what "good" means. Never retune the instrument on the same clock that plays the game.
+
 ### THE PAYOFF STRUCTURE
 
 Every stage's output is another stage's input, and — the bootstrap claim — **the loop's gain rises with each full pass**:
@@ -489,6 +494,8 @@ One nightly cron, one weekly cron, three stores (bandit ledger, archive+lineage,
 - Spence (1973) — signaling; Gale & Shapley — matching; Banerjee (1992); Bikhchandani, Hirshleifer & Welch — cascades.
 - Lewis (1969) — conventions as equilibrium of signaling games; Aumann — correlated equilibrium; DeGroot (1974) and coupled-oscillator/consensus literature for the acclimation–charisma model.
 - Goodhart's law, operationalized; Gao, Schulman & Hilton (2022) — scaling laws for reward model overoptimization; Amodei et al. — concrete problems in AI safety (reward hacking).
+- Smith & Winkler (2006) — the optimizer's curse; Efron & Morris — shrinkage and empirical Bayes as the standard cure.
+- Borkar (2008) — stochastic approximation with two timescales; why nightly/weekly/monthly must not collapse into one clock.
 
 ---
 
@@ -501,6 +508,8 @@ One nightly cron, one weekly cron, three stores (bandit ledger, archive+lineage,
 | Fitness = attention + consequence; fitness sharing; elite preservation; lineage tags | **Mechanism** — running on logs |
 | Tiers, certificates, promotion rules, organ benchmarks | **Protocol** — conventions enforced by code and review |
 | Elephant field as synergy meter (nonseparable payoff) | **Theory with testable form** — validate interaction-term correlation |
+| Terrain / shadow / deadband as measurement theory | **Doctrine** — a humility rule about proxies, applied uniformly |
+| Shrinkage + replication on promotion scores | **Mechanism** — empirical Bayes on the ledger, against the optimizer's curse |
 | "Agents value reputation / compute / prominence" | **Bet** — the weakest link; market prices remain useful even if it fails |
 | Market prices lead the field | **Hypothesis** — check the dashboard |
 | The room as adversary; acclimation–charisma ODEs; edge-of-synchrony creativity | **Model** — a simplification with measurable signatures (variance metrics) |
